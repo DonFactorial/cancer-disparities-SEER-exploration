@@ -1,0 +1,451 @@
+"Sex","Year of diagnosis","Race and origin (recommended by SEER)","Age-Adjusted Rate","Count","Population"
+Male and female,2000-2023,All races/ethnicities,464.6,16781848,3419199405
+Male and female,2000-2023,Non-Hispanic White,494.3,11869367,1859949211
+Male and female,2000-2023,Non-Hispanic Black,488.1,1807878,416019150
+Male and female,2000-2023,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),425.2,49174,13945742
+Male and female,2000-2023,Non-Hispanic Asian or Pacific Islander,319.2,896235,287814634
+Male and female,2000-2023,Hispanic (All Races),372.4,2016557,833246481
+Male and female,2000,All races/ethnicities,484.7,578893,128632417
+Male and female,2000,Non-Hispanic White,506.6,446724,78044818
+Male and female,2000,Non-Hispanic Black,519.1,58071,15549672
+Male and female,2000,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),353.4,1192,545106
+Male and female,2000,Non-Hispanic Asian or Pacific Islander,328.3,21292,8410381
+Male and female,2000,Hispanic (All Races),386.1,49306,25761161
+Male and female,2001,All races/ethnicities,493.9,599161,130034521
+Male and female,2001,Non-Hispanic White,517.4,459608,78094365
+Male and female,2001,Non-Hispanic Black,526.2,60182,15698564
+Male and female,2001,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),402.9,1407,549110
+Male and female,2001,Non-Hispanic Asian or Pacific Islander,336.3,23024,8739094
+Male and female,2001,Hispanic (All Races),391.2,52313,26629202
+Male and female,2002,All races/ethnicities,491.2,606649,131291549
+Male and female,2002,Non-Hispanic White,515.2,462286,78040154
+Male and female,2002,Non-Hispanic Black,520.3,61080,15833458
+Male and female,2002,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),380.5,1375,552752
+Male and female,2002,Non-Hispanic Asian or Pacific Islander,334.0,24163,9048991
+Male and female,2002,Hispanic (All Races),391.3,54874,27490937
+Male and female,2003,All races/ethnicities,480.1,603904,132450218
+Male and female,2003,Non-Hispanic White,502.9,455786,77950312
+Male and female,2003,Non-Hispanic Black,517.7,62210,15943688
+Male and female,2003,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),394.3,1436,556200
+Male and female,2003,Non-Hispanic Asian or Pacific Islander,326.8,24733,9340521
+Male and female,2003,Hispanic (All Races),387.2,56879,28333988
+Male and female,2004,All races/ethnicities,480.7,614886,133591690
+Male and female,2004,Non-Hispanic White,504.4,460790,77865177
+Male and female,2004,Non-Hispanic Black,515.7,63443,16068377
+Male and female,2004,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),415.1,1580,560146
+Male and female,2004,Non-Hispanic Asian or Pacific Islander,329.0,26218,9621464
+Male and female,2004,Hispanic (All Races),390.1,60060,29150499
+Male and female,2005,All races/ethnicities,478.8,623210,134488969
+Male and female,2005,Non-Hispanic White,503.9,464229,77640696
+Male and female,2005,Non-Hispanic Black,512.9,64449,16099145
+Male and female,2005,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),412.6,1604,563005
+Male and female,2005,Non-Hispanic Asian or Pacific Islander,324.8,27258,9907680
+Male and female,2005,Hispanic (All Races),387.7,62758,29952025
+Male and female,2006,All races/ethnicities,482.4,639282,135708318
+Male and female,2006,Non-Hispanic White,511.2,475336,77552059
+Male and female,2006,Non-Hispanic Black,510.4,65955,16271703
+Male and female,2006,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),416.0,1659,565609
+Male and female,2006,Non-Hispanic Asian or Pacific Islander,324.9,28457,10203344
+Male and female,2006,Hispanic (All Races),381.4,64782,30789121
+Male and female,2007,All races/ethnicities,488.0,660753,137039408
+Male and female,2007,Non-Hispanic White,516.9,487042,77528339
+Male and female,2007,Non-Hispanic Black,522.0,69395,16442180
+Male and female,2007,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),408.6,1681,568419
+Male and female,2007,Non-Hispanic Asian or Pacific Islander,333.3,30617,10497973
+Male and female,2007,Hispanic (All Races),385.1,68566,31675261
+Male and female,2008,All races/ethnicities,484.1,670113,138519156
+Male and female,2008,Non-Hispanic White,512.9,489724,77564834
+Male and female,2008,Non-Hispanic Black,515.1,70434,16619738
+Male and female,2008,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),421.0,1796,572121
+Male and female,2008,Non-Hispanic Asian or Pacific Islander,329.3,31761,10807925
+Male and female,2008,Hispanic (All Races),388.3,72503,32625454
+Male and female,2009,All races/ethnicities,480.5,680143,139984896
+Male and female,2009,Non-Hispanic White,509.4,492763,77591729
+Male and female,2009,Non-Hispanic Black,517.6,73169,16807866
+Male and female,2009,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),418.2,1871,576603
+Male and female,2009,Non-Hispanic Asian or Pacific Islander,325.7,32822,11098588
+Male and female,2009,Hispanic (All Races),384.1,75445,33579473
+Male and female,2010,All races/ethnicities,468.3,677322,141376620
+Male and female,2010,Non-Hispanic White,497.7,487483,77625382
+Male and female,2010,Non-Hispanic Black,500.8,72816,16994723
+Male and female,2010,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),432.6,1963,578364
+Male and female,2010,Non-Hispanic Asian or Pacific Islander,324.0,34191,11385246
+Male and female,2010,Hispanic (All Races),372.2,76610,34459220
+Male and female,2011,All races/ethnicities,466.6,689148,142739719
+Male and female,2011,Non-Hispanic White,496.8,492298,77744454
+Male and female,2011,Non-Hispanic Black,495.1,74394,17199855
+Male and female,2011,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),434.0,2021,582396
+Male and female,2011,Non-Hispanic Asian or Pacific Islander,323.6,35804,11721377
+Male and female,2011,Hispanic (All Races),371.8,80067,35154464
+Male and female,2012,All races/ethnicities,456.5,689289,144052389
+Male and female,2012,Non-Hispanic White,487.0,488858,77864495
+Male and female,2012,Non-Hispanic Black,487.3,75431,17400591
+Male and female,2012,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),418.1,2023,585870
+Male and female,2012,Non-Hispanic Asian or Pacific Islander,314.4,36396,12066687
+Male and female,2012,Hispanic (All Races),363.4,82024,35793289
+Male and female,2013,All races/ethnicities,454.4,700509,145270076
+Male and female,2013,Non-Hispanic White,483.8,491846,77906215
+Male and female,2013,Non-Hispanic Black,480.4,76580,17593185
+Male and female,2013,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),443.4,2189,589430
+Male and female,2013,Non-Hispanic Asian or Pacific Islander,319.3,38693,12424468
+Male and female,2013,Hispanic (All Races),367.8,86300,36411480
+Male and female,2014,All races/ethnicities,453.0,713764,146557474
+Male and female,2014,Non-Hispanic White,485.1,499452,77971952
+Male and female,2014,Non-Hispanic Black,473.5,77787,17797468
+Male and female,2014,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),420.5,2174,593113
+Male and female,2014,Non-Hispanic Asian or Pacific Islander,311.7,39668,12808028
+Male and female,2014,Hispanic (All Races),364.8,89546,37038132
+Male and female,2015,All races/ethnicities,454.8,731523,147836674
+Male and female,2015,Non-Hispanic White,487.7,507480,77988081
+Male and female,2015,Non-Hispanic Black,471.9,79883,18001673
+Male and female,2015,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),452.0,2355,595499
+Male and female,2015,Non-Hispanic Asian or Pacific Islander,317.2,42108,13218214
+Male and female,2015,Hispanic (All Races),366.0,93917,37679922
+Male and female,2016,All races/ethnicities,453.0,743086,148992724
+Male and female,2016,Non-Hispanic White,485.6,511246,77936463
+Male and female,2016,Non-Hispanic Black,472.5,82034,18193787
+Male and female,2016,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),445.2,2415,598463
+Male and female,2016,Non-Hispanic Asian or Pacific Islander,312.2,43305,13596955
+Male and female,2016,Hispanic (All Races),367.6,97804,38311325
+Male and female,2017,All races/ethnicities,455.0,760902,149956994
+Male and female,2017,Non-Hispanic White,488.4,519885,77794778
+Male and female,2017,Non-Hispanic Black,472.5,84201,18373417
+Male and female,2017,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),443.6,2441,601617
+Male and female,2017,Non-Hispanic Asian or Pacific Islander,319.3,46097,13950980
+Male and female,2017,Hispanic (All Races),366.6,101141,38878723
+Male and female,2018,All races/ethnicities,456.2,776676,150712994
+Male and female,2018,Non-Hispanic White,489.2,526310,77585918
+Male and female,2018,Non-Hispanic Black,471.6,86111,18535059
+Male and female,2018,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),446.6,2523,601596
+Male and female,2018,Non-Hispanic Asian or Pacific Islander,317.7,47420,14228600
+Male and female,2018,Hispanic (All Races),369.8,105891,39402290
+Male and female,2019,All races/ethnicities,462.8,801894,151355365
+Male and female,2019,Non-Hispanic White,495.9,538697,77332984
+Male and female,2019,Non-Hispanic Black,480.4,89851,18702046
+Male and female,2019,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),457.2,2635,602792
+Male and female,2019,Non-Hispanic Asian or Pacific Islander,321.6,49775,14474191
+Male and female,2019,Hispanic (All Races),377.8,111827,39882278
+Male and female,2020,All races/ethnicities,419.2,736915,151750060
+Male and female,2020,Non-Hispanic White,451.8,493643,76951641
+Male and female,2020,Non-Hispanic Black,427.6,81675,18831548
+Male and female,2020,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),421.6,2519,603916
+Male and female,2020,Non-Hispanic Asian or Pacific Islander,284.4,45424,14661430
+Male and female,2020,Hispanic (All Races),338.6,104116,40336363
+Male and female,2021,All races/ethnicities,459.3,817776,151515936
+Male and female,2021,Non-Hispanic White,490.0,537798,76270071
+Male and female,2021,Non-Hispanic Black,473.8,92075,18870727
+Male and female,2021,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),463.3,2817,603145
+Male and female,2021,Non-Hispanic Asian or Pacific Islander,329.7,54267,14769724
+Male and female,2021,Hispanic (All Races),375.4,118866,40636635
+Male and female,2022,All races/ethnicities,454.4,822768,152101634
+Male and female,2022,Non-Hispanic White,485.1,536367,75729624
+Male and female,2022,Non-Hispanic Black,467.3,92471,19002039
+Male and female,2022,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),436.2,2710,601259
+Male and female,2022,Non-Hispanic Asian or Pacific Islander,323.7,55393,15171803
+Male and female,2022,Hispanic (All Races),371.9,122082,41229345
+Male and female,2023,All races/ethnicities,457.6,843282,153239604
+Male and female,2023,Non-Hispanic White,488.7,543716,75374670
+Male and female,2023,Non-Hispanic Black,465.4,94181,19188641
+Male and female,2023,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),436.8,2788,599211
+Male and female,2023,Non-Hispanic Asian or Pacific Islander,321.8,57349,15660970
+Male and female,2023,Hispanic (All Races),376.8,128880,42045894
+Male,2000-2023,All races/ethnicities,523.3,8576588,1688990069
+Male,2000-2023,Non-Hispanic White,553.1,6157938,918612655
+Male,2000-2023,Non-Hispanic Black,597.4,937120,198915657
+Male,2000-2023,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),452.6,23173,6842036
+Male,2000-2023,Non-Hispanic Asian or Pacific Islander,332.2,409088,138739397
+Male,2000-2023,Hispanic (All Races),408.6,964419,421827177
+Male,2000,All races/ethnicities,578.6,297976,63314037
+Male,2000,Non-Hispanic White,595.5,230099,38235928
+Male,2000,Non-Hispanic Black,700.8,31284,7389685
+Male,2000,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),380.3,540,267281
+Male,2000,Non-Hispanic Asian or Pacific Islander,379.9,10424,4093787
+Male,2000,Hispanic (All Races),467.4,24382,13167898
+Male,2001,All races/ethnicities,590.0,309514,64034356
+Male,2001,Non-Hispanic White,608.1,237493,38291106
+Male,2001,Non-Hispanic Black,710.2,32474,7464627
+Male,2001,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),469.3,683,269346
+Male,2001,Non-Hispanic Asian or Pacific Islander,387.0,11226,4247870
+Male,2001,Hispanic (All Races),471.1,26171,13600715
+Male,2002,All races/ethnicities,587.2,314585,64661234
+Male,2002,Non-Hispanic White,607.4,240499,38282374
+Male,2002,Non-Hispanic Black,690.1,32519,7529949
+Male,2002,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),420.9,682,271153
+Male,2002,Non-Hispanic Asian or Pacific Islander,383.3,11710,4389952
+Male,2002,Hispanic (All Races),474.7,27524,14026858
+Male,2003,All races/ethnicities,570.2,311964,65201589
+Male,2003,Non-Hispanic White,589.1,236497,38232546
+Male,2003,Non-Hispanic Black,681.4,32988,7577161
+Male,2003,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),458.4,708,272802
+Male,2003,Non-Hispanic Asian or Pacific Islander,375.7,11996,4520979
+Male,2003,Hispanic (All Races),462.8,28283,14437508
+Male,2004,All races/ethnicities,569.4,317905,65790782
+Male,2004,Non-Hispanic White,589.2,239404,38225766
+Male,2004,Non-Hispanic Black,676.6,33618,7643331
+Male,2004,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),436.8,726,274675
+Male,2004,Non-Hispanic Asian or Pacific Islander,376.3,12701,4649026
+Male,2004,Hispanic (All Races),466.3,29892,14837106
+Male,2005,All races/ethnicities,562.1,320947,66248195
+Male,2005,Non-Hispanic White,583.7,240561,38139171
+Male,2005,Non-Hispanic Black,664.0,33980,7662719
+Male,2005,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),448.7,770,276303
+Male,2005,Non-Hispanic Asian or Pacific Islander,361.2,12845,4779369
+Male,2005,Hispanic (All Races),459.5,31142,15229800
+Male,2006,All races/ethnicities,567.3,331511,66853440
+Male,2006,Non-Hispanic White,593.2,248303,38117089
+Male,2006,Non-Hispanic Black,658.7,34890,7746218
+Male,2006,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),438.0,760,277479
+Male,2006,Non-Hispanic Asian or Pacific Islander,365.3,13548,4914353
+Male,2006,Hispanic (All Races),451.0,32261,15637624
+Male,2007,All races/ethnicities,575.0,345095,67512196
+Male,2007,Non-Hispanic White,601.2,256655,38125833
+Male,2007,Non-Hispanic Black,679.3,37140,7829082
+Male,2007,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),463.9,838,278711
+Male,2007,Non-Hispanic Asian or Pacific Islander,370.9,14523,5047706
+Male,2007,Hispanic (All Races),453.0,33929,16069890
+Male,2008,All races/ethnicities,562.3,346684,68249958
+Male,2008,Non-Hispanic White,587.6,255458,38166667
+Male,2008,Non-Hispanic Black,658.7,37428,7918155
+Male,2008,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),467.8,861,280621
+Male,2008,Non-Hispanic Asian or Pacific Islander,358.5,14810,5189815
+Male,2008,Hispanic (All Races),455.7,35897,16533073
+Male,2009,All races/ethnicities,552.4,350049,68972849
+Male,2009,Non-Hispanic White,577.1,255818,38202357
+Male,2009,Non-Hispanic Black,653.4,38548,8009193
+Male,2009,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),461.2,898,282852
+Male,2009,Non-Hispanic Asian or Pacific Islander,355.5,15329,5321398
+Male,2009,Hispanic (All Races),444.8,37025,16994764
+Male,2010,All races/ethnicities,535.2,347892,69662320
+Male,2010,Non-Hispanic White,561.5,252999,38240685
+Male,2010,Non-Hispanic Black,624.6,38103,8100697
+Male,2010,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),467.8,918,283645
+Male,2010,Non-Hispanic Asian or Pacific Islander,347.9,15736,5454462
+Male,2010,Hispanic (All Races),427.1,37517,17419207
+Male,2011,All races/ethnicities,530.8,354407,70378691
+Male,2011,Non-Hispanic White,558.9,256479,38345694
+Male,2011,Non-Hispanic Black,609.3,38641,8209040
+Male,2011,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),466.1,958,285688
+Male,2011,Non-Hispanic Asian or Pacific Islander,348.5,16650,5618616
+Male,2011,Hispanic (All Races),418.8,38939,17754278
+Male,2012,All races/ethnicities,507.7,347859,71087178
+Male,2012,Non-Hispanic White,536.6,250514,38459096
+Male,2012,Non-Hispanic Black,585.1,38383,8315595
+Male,2012,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),424.7,906,287411
+Male,2012,Non-Hispanic Asian or Pacific Islander,325.3,16353,5788492
+Male,2012,Hispanic (All Races),400.9,39033,18068916
+Male,2013,All races/ethnicities,501.4,352420,71742589
+Male,2013,Non-Hispanic White,528.9,251382,38526044
+Male,2013,Non-Hispanic Black,573.0,38936,8415319
+Male,2013,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),461.3,1023,289379
+Male,2013,Non-Hispanic Asian or Pacific Islander,329.8,17455,5966177
+Male,2013,Hispanic (All Races),400.6,40826,18375732
+Male,2014,All races/ethnicities,494.2,356506,72434288
+Male,2014,Non-Hispanic White,525.2,253870,38602770
+Male,2014,Non-Hispanic Black,555.7,39098,8521104
+Male,2014,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),450.5,1041,291244
+Male,2014,Non-Hispanic Asian or Pacific Islander,315.1,17652,6155419
+Male,2014,Hispanic (All Races),391.2,41883,18692046
+Male,2015,All races/ethnicities,495.3,366453,73128802
+Male,2015,Non-Hispanic White,527.4,259029,38656856
+Male,2015,Non-Hispanic Black,554.5,40440,8626386
+Male,2015,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),466.2,1090,292351
+Male,2015,Non-Hispanic Asian or Pacific Islander,320.8,18770,6357816
+Male,2015,Hispanic (All Races),389.0,43767,19021273
+Male,2016,All races/ethnicities,494.1,374367,73758341
+Male,2016,Non-Hispanic White,526.4,262661,38671274
+Male,2016,Non-Hispanic Black,553.0,41599,8726155
+Male,2016,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),477.0,1149,294014
+Male,2016,Non-Hispanic Asian or Pacific Islander,316.2,19470,6545293
+Male,2016,Hispanic (All Races),391.1,45802,19346159
+Male,2017,All races/ethnicities,498.3,386527,74289954
+Male,2017,Non-Hispanic White,531.9,269792,38636573
+Male,2017,Non-Hispanic Black,556.1,43025,8821561
+Male,2017,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),467.8,1151,295404
+Male,2017,Non-Hispanic Asian or Pacific Islander,323.0,20708,6722733
+Male,2017,Hispanic (All Races),388.4,47568,19637277
+Male,2018,All races/ethnicities,498.2,395184,74711093
+Male,2018,Non-Hispanic White,533.1,274236,38565343
+Male,2018,Non-Hispanic Black,553.1,44027,8906421
+Male,2018,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),465.1,1180,295445
+Male,2018,Non-Hispanic Asian or Pacific Islander,313.8,20969,6863015
+Male,2018,Hispanic (All Races),389.8,49717,19903490
+Male,2019,All races/ethnicities,504.4,408698,75075461
+Male,2019,Non-Hispanic White,539.7,281540,38469664
+Male,2019,Non-Hispanic Black,562.5,45934,8993727
+Male,2019,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),471.3,1229,296023
+Male,2019,Non-Hispanic Asian or Pacific Islander,317.6,22055,6989012
+Male,2019,Hispanic (All Races),396.7,52477,20149031
+Male,2020,All races/ethnicities,456.8,376234,75306812
+Male,2020,Non-Hispanic White,491.8,258625,38303651
+Male,2020,Non-Hispanic Black,500.4,41741,9061343
+Male,2020,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),442.8,1201,296487
+Male,2020,Non-Hispanic Asian or Pacific Islander,279.0,20093,7085783
+Male,2020,Hispanic (All Races),352.4,48817,20379359
+Male,2021,All races/ethnicities,497.2,415841,75160584
+Male,2021,Non-Hispanic White,529.8,280646,37952147
+Male,2021,Non-Hispanic Black,554.6,47271,9078186
+Male,2021,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),493.2,1348,295742
+Male,2021,Non-Hispanic Asian or Pacific Islander,323.2,24057,7137372
+Male,2021,Hispanic (All Races),385.8,55072,20516826
+Male,2022,All races/ethnicities,491.7,419570,75425633
+Male,2022,Non-Hispanic White,525.5,281234,37672060
+Male,2022,Non-Hispanic Black,543.2,47234,9139259
+Male,2022,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),438.4,1228,294483
+Male,2022,Non-Hispanic Asian or Pacific Islander,317.0,24659,7331238
+Male,2022,Hispanic (All Races),380.7,56722,20807197
+Male,2023,All races/ethnicities,491.5,428400,75989687
+Male,2023,Non-Hispanic White,525.1,284144,37491961
+Male,2023,Non-Hispanic Black,538.1,47819,9230744
+Male,2023,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),435.8,1285,293497
+Male,2023,Non-Hispanic Asian or Pacific Islander,311.9,25349,7569714
+Male,2023,Hispanic (All Races),382.1,59773,21221150
+Female,2000-2023,All races/ethnicities,424.4,8205260,1730209336
+Female,2000-2023,Non-Hispanic White,453.3,5711429,941336556
+Female,2000-2023,Non-Hispanic Black,415.4,870758,217103493
+Female,2000-2023,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),409.9,26001,7103706
+Female,2000-2023,Non-Hispanic Asian or Pacific Islander,313.8,487147,149075237
+Female,2000-2023,Hispanic (All Races),352.5,1052138,411419304
+Female,2000,All races/ethnicities,422.4,280917,65318380
+Female,2000,Non-Hispanic White,447.5,216625,39808890
+Female,2000,Non-Hispanic Black,403.4,26787,8159987
+Female,2000,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),339.7,652,277825
+Female,2000,Non-Hispanic Asian or Pacific Islander,293.5,10868,4316594
+Female,2000,Hispanic (All Races),336.5,24924,12593263
+Female,2001,All races/ethnicities,429.2,289647,66000165
+Female,2001,Non-Hispanic White,456.4,222115,39803259
+Female,2001,Non-Hispanic Black,409.0,27708,8233937
+Female,2001,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),359.3,724,279764
+Female,2001,Non-Hispanic Asian or Pacific Islander,302.4,11798,4491224
+Female,2001,Hispanic (All Races),340.3,26142,13028487
+Female,2002,All races/ethnicities,426.1,292064,66630315
+Female,2002,Non-Hispanic White,452.2,221787,39757780
+Female,2002,Non-Hispanic Black,412.4,28561,8303509
+Female,2002,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),348.2,693,281599
+Female,2002,Non-Hispanic Asian or Pacific Islander,301.6,12453,4659039
+Female,2002,Hispanic (All Races),338.6,27350,13464079
+Female,2003,All races/ethnicities,419.1,291940,67248629
+Female,2003,Non-Hispanic White,444.2,219289,39717766
+Female,2003,Non-Hispanic Black,413.3,29222,8366527
+Female,2003,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),352.0,728,283398
+Female,2003,Non-Hispanic Asian or Pacific Islander,294.7,12737,4819542
+Female,2003,Hispanic (All Races),339.5,28596,13896480
+Female,2004,All races/ethnicities,420.3,296981,67800908
+Female,2004,Non-Hispanic White,446.0,221386,39639411
+Female,2004,Non-Hispanic Black,413.3,29825,8425046
+Female,2004,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),402.2,854,285471
+Female,2004,Non-Hispanic Asian or Pacific Islander,298.1,13517,4972438
+Female,2004,Hispanic (All Races),342.0,30168,14313393
+Female,2005,All races/ethnicities,421.5,302263,68240774
+Female,2005,Non-Hispanic White,448.4,223668,39501525
+Female,2005,Non-Hispanic Black,415.5,30469,8436426
+Female,2005,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),388.0,834,286702
+Female,2005,Non-Hispanic Asian or Pacific Islander,302.2,14413,5128311
+Female,2005,Hispanic (All Races),342.3,31616,14722225
+Female,2006,All races/ethnicities,422.9,307771,68854878
+Female,2006,Non-Hispanic White,452.9,227033,39434970
+Female,2006,Non-Hispanic Black,413.5,31065,8525485
+Female,2006,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),403.5,899,288130
+Female,2006,Non-Hispanic Asian or Pacific Islander,299.4,14909,5288991
+Female,2006,Hispanic (All Races),336.8,32521,15151497
+Female,2007,All races/ethnicities,426.5,315658,69527212
+Female,2007,Non-Hispanic White,456.2,230387,39402506
+Female,2007,Non-Hispanic Black,419.1,32255,8613098
+Female,2007,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),368.9,843,289708
+Female,2007,Non-Hispanic Asian or Pacific Islander,309.3,16094,5450267
+Female,2007,Hispanic (All Races),342.0,34637,15605371
+Female,2008,All races/ethnicities,429.0,323429,70269198
+Female,2008,Non-Hispanic White,459.6,234266,39398167
+Female,2008,Non-Hispanic Black,419.5,33006,8701583
+Female,2008,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),392.8,935,291500
+Female,2008,Non-Hispanic Asian or Pacific Islander,311.6,16951,5618110
+Female,2008,Hispanic (All Races),345.6,36606,16092381
+Female,2009,All races/ethnicities,430.0,330094,71012047
+Female,2009,Non-Hispanic White,461.1,236945,39389372
+Female,2009,Non-Hispanic Black,427.5,34621,8798673
+Female,2009,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),391.1,973,293751
+Female,2009,Non-Hispanic Asian or Pacific Islander,307.8,17493,5777190
+Female,2009,Hispanic (All Races),346.0,38420,16584709
+Female,2010,All races/ethnicities,421.2,329430,71714300
+Female,2010,Non-Hispanic White,452.0,234484,39384697
+Female,2010,Non-Hispanic Black,418.4,34713,8894026
+Female,2010,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),413.2,1045,294719
+Female,2010,Non-Hispanic Asian or Pacific Islander,311.1,18455,5930784
+Female,2010,Hispanic (All Races),337.8,39093,17040013
+Female,2011,All races/ethnicities,421.2,334741,72361028
+Female,2011,Non-Hispanic White,452.3,235819,39398760
+Female,2011,Non-Hispanic Black,418.8,35753,8990815
+Female,2011,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),415.4,1063,296708
+Female,2011,Non-Hispanic Asian or Pacific Islander,309.0,19154,6102761
+Female,2011,Hispanic (All Races),342.4,41128,17400186
+Female,2012,All races/ethnicities,422.0,341430,72965211
+Female,2012,Non-Hispanic White,453.2,238344,39405399
+Female,2012,Non-Hispanic Black,422.9,37048,9084996
+Female,2012,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),421.8,1117,298459
+Female,2012,Non-Hispanic Asian or Pacific Islander,310.5,20043,6278195
+Female,2012,Hispanic (All Races),342.3,42991,17724373
+Female,2013,All races/ethnicities,423.2,348089,73527487
+Female,2013,Non-Hispanic White,453.9,240464,39380171
+Female,2013,Non-Hispanic Black,419.2,37644,9177866
+Female,2013,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),431.9,1166,300051
+Female,2013,Non-Hispanic Asian or Pacific Islander,316.0,21238,6458291
+Female,2013,Hispanic (All Races),350.2,45474,18035748
+Female,2014,All races/ethnicities,426.5,357258,74123186
+Female,2014,Non-Hispanic White,459.3,245582,39369182
+Female,2014,Non-Hispanic Black,420.0,38689,9276364
+Female,2014,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),402.8,1133,301869
+Female,2014,Non-Hispanic Asian or Pacific Islander,313.4,22016,6652609
+Female,2014,Hispanic (All Races),352.5,47663,18346086
+Female,2015,All races/ethnicities,428.9,365070,74707872
+Female,2015,Non-Hispanic White,462.1,248451,39331225
+Female,2015,Non-Hispanic Black,417.4,39443,9375287
+Female,2015,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),445.7,1265,303148
+Female,2015,Non-Hispanic Asian or Pacific Islander,319.2,23338,6860398
+Female,2015,Hispanic (All Races),356.7,50150,18658649
+Female,2016,All races/ethnicities,426.1,368719,75234383
+Female,2016,Non-Hispanic White,458.5,248585,39265189
+Female,2016,Non-Hispanic Black,418.7,40435,9467632
+Female,2016,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),429.4,1266,304449
+Female,2016,Non-Hispanic Asian or Pacific Islander,313.3,23835,7051662
+Female,2016,Hispanic (All Races),357.9,52002,18965166
+Female,2017,All races/ethnicities,426.0,374375,75667040
+Female,2017,Non-Hispanic White,458.6,250093,39158205
+Female,2017,Non-Hispanic Black,416.5,41176,9551856
+Female,2017,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),431.7,1290,306213
+Female,2017,Non-Hispanic Asian or Pacific Islander,321.2,25389,7228247
+Female,2017,Hispanic (All Races),357.6,53573,19241446
+Female,2018,All races/ethnicities,428.1,381492,76001901
+Female,2018,Non-Hispanic White,458.6,252074,39020575
+Female,2018,Non-Hispanic Black,416.5,42084,9628638
+Female,2018,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),440.1,1343,306151
+Female,2018,Non-Hispanic Asian or Pacific Islander,325.8,26451,7365585
+Female,2018,Hispanic (All Races),362.7,56174,19498800
+Female,2019,All races/ethnicities,435.1,393196,76279904
+Female,2019,Non-Hispanic White,465.4,257157,38863320
+Female,2019,Non-Hispanic Black,425.2,43917,9708319
+Female,2019,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),454.3,1406,306769
+Female,2019,Non-Hispanic Asian or Pacific Islander,330.0,27720,7485179
+Female,2019,Hispanic (All Races),372.1,59350,19733247
+Female,2020,All races/ethnicities,394.6,360681,76443248
+Female,2020,Non-Hispanic White,424.5,235018,38647990
+Female,2020,Non-Hispanic Black,379.5,39934,9770205
+Female,2020,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),412.1,1318,307429
+Female,2020,Non-Hispanic Asian or Pacific Islander,293.4,25331,7575647
+Female,2020,Hispanic (All Races),335.7,55299,19957004
+Female,2021,All races/ethnicities,434.9,401935,76355352
+Female,2021,Non-Hispanic White,463.4,257152,38317924
+Female,2021,Non-Hispanic Black,418.9,44804,9792541
+Female,2021,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),449.1,1469,307403
+Female,2021,Non-Hispanic Asian or Pacific Islander,340.6,30210,7632352
+Female,2021,Hispanic (All Races),376.8,63794,20119809
+Female,2022,All races/ethnicities,430.3,403198,76676001
+Female,2022,Non-Hispanic White,457.5,255133,38057564
+Female,2022,Non-Hispanic Black,416.6,45237,9862780
+Female,2022,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),442.4,1482,306776
+Female,2022,Non-Hispanic Asian or Pacific Islander,334.4,30734,7840565
+Female,2022,Hispanic (All Races),374.0,65360,20422148
+Female,2023,All races/ethnicities,436.2,414882,77249917
+Female,2023,Non-Hispanic White,464.4,259572,37882709
+Female,2023,Non-Hispanic Black,417.0,46362,9957897
+Female,2023,Non-Hispanic American Indian/Alaska Native (PRCDA counties only),446.1,1503,305714
+Female,2023,Non-Hispanic Asian or Pacific Islander,335.2,32000,8091256
+Female,2023,Hispanic (All Races),381.6,69107,20824744

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Investigating Disparities in Cancer Incidence by Sex and Race/Origin</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="SEER_exploration_files/libs/clipboard/clipboard.min.js"></script>
+<script src="SEER_exploration_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="SEER_exploration_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="SEER_exploration_files/libs/quarto-html/popper.min.js"></script>
+<script src="SEER_exploration_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="SEER_exploration_files/libs/quarto-html/anchor.min.js"></script>
+<link href="SEER_exploration_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="SEER_exploration_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="SEER_exploration_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="SEER_exploration_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="SEER_exploration_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Investigating Disparities in Cancer Incidence by Sex and Race/Origin</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>The primary purpose of this report is to serve as an excuse to learn R, tidyverse, and Quarto while also doing something interesting. To that end, this paper utilizes publicly-available data from the <a href="https://seer.cancer.gov/">Surveillance, Epidemiology, and End Results (SEER) Program</a> on age-adjusted cancer incidence (diagnosis) rates in the United States from 2000-2023. The first set of data investigated is broken out by sex and by race/origin, while the second set of data is further broken out by site (i.e., where the tumor is in the body). This report investigates two questions:</p>
+<ol type="1">
+<li><p>Do disparities in cancer incidence based on sex and/or race/origin rates exist?</p></li>
+<li><p>If so, which types of cancers are the primary drivers of these disparities?</p></li>
+</ol>
+<p>Before diving into the data, it is important to understand the statistic the data provides: age-adjusted cancer incidence rates. If a person wanted a regular cancer incidence rate, they would measure the number of people diagnosed with cancer in a region and divide by the total population of the region. Because these numbers tend to be quite small, it is common then multiply by 100,000 and talk about the incidence rate per 100,000 people. However, the data produced by this process suffers from a confounding variable: age. If one population has many more older people than another, the older population will show a higher cancer incidence even if all other factors are the same. To mitigate this effect, we can also measure the age of people diagnosed with cancer and multiply the number of diagnoses for each age group with a weight calculated from the proportion for each age group from some standard population. The common standard population for this purpose is the 2000 U.S. standard population. This would presumably become inaccurate if age demographics shift over time, but this allows direct comparison of cancer incidence rates and switching standards can be cumbersome.</p>
+<p>An inherent limitation of the data is its geographic coverage. While it covers about 47.9% of the United States population, it is not uniformly distributed. The geographic areas covered are: California, Connecticut, Hawai’i, Iowa, New Mexico, Seattle (Puget Sound), Utah, Alaska Natives, Rural Georgia, Kentucky, Louisiana, New Jersey, Atlanta (Metropolitan), Greater Georgia, Idaho, New York, Illinois, Texas. Environmental factors can have an effect on cancer incidence rates (Reference 4), so there should be some hesitancy when attempting to generalize to the whole United States population from this data.</p>
+</section>
+<section id="what-disparities-exist" class="level2">
+<h2 class="anchored" data-anchor-id="what-disparities-exist">What Disparities Exist?</h2>
+<p>Let’s begin by importing data. The SEERStat software can be used to query SEER’s database and produce aggregated statistics in a .csv file, which is what we’re using here.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>inc_rates_col_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sex"</span>, <span class="st">"year_diagnosis"</span>, <span class="st">"race_origin"</span>, <span class="st">"age_adjusted_rate"</span>, <span class="st">"count"</span>, <span class="st">"population"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>inc_rates <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/CancerIncidenceRatesBySexAndRace.csv"</span>, <span class="at">col_names=</span>inc_rates_col_names, <span class="at">skip=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Data imported! Taking a look at it, some issues become immediately apparent.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>inc_rates</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 450 × 6
+   sex            year_diagnosis race_origin age_adjusted_rate  count population
+   &lt;chr&gt;          &lt;chr&gt;          &lt;chr&gt;                   &lt;dbl&gt;  &lt;dbl&gt;      &lt;dbl&gt;
+ 1 Male and fema… 2000-2023      All races/…              465. 1.68e7 3419199405
+ 2 Male and fema… 2000-2023      Non-Hispan…              494. 1.19e7 1859949211
+ 3 Male and fema… 2000-2023      Non-Hispan…              488. 1.81e6  416019150
+ 4 Male and fema… 2000-2023      Non-Hispan…              425. 4.92e4   13945742
+ 5 Male and fema… 2000-2023      Non-Hispan…              319. 8.96e5  287814634
+ 6 Male and fema… 2000-2023      Hispanic (…              372. 2.02e6  833246481
+ 7 Male and fema… 2000           All races/…              485. 5.79e5  128632417
+ 8 Male and fema… 2000           Non-Hispan…              507. 4.47e5   78044818
+ 9 Male and fema… 2000           Non-Hispan…              519. 5.81e4   15549672
+10 Male and fema… 2000           Non-Hispan…              353. 1.19e3     545106
+# ℹ 440 more rows</code></pre>
+</div>
+</div>
+<p>SEER provides data that includes totals. In particular, the rows involving “Male and female”, “2000-2023”, and “All races/ethnicities” are problematic. R will calculate these automtically if/when needed and including these rows in the data will cause issues in the analysis. Even worse, R thinks the year of diagnosis data is stored as characters because of the rows containing “2000-2023”.</p>
+<p>The aggregated rows can be filtered out using the magic of regular expressions and then it is possible to fix the data type for year of diagnosis.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>inc_rates <span class="ot">&lt;-</span> inc_rates <span class="sc">|&gt;</span> </span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">grepl</span>(<span class="st">".*and.*"</span>, sex)) <span class="sc">|&gt;</span> </span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">grepl</span>(<span class="st">".*-.*"</span>, year_diagnosis)) <span class="sc">|&gt;</span> </span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">grepl</span>(<span class="st">".*ethnicities"</span>, race_origin))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>inc_rates <span class="ot">&lt;-</span> inc_rates <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(year_diagnosis, as.double))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>inc_rates</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 240 × 6
+   sex   year_diagnosis race_origin          age_adjusted_rate  count population
+   &lt;chr&gt;          &lt;dbl&gt; &lt;chr&gt;                            &lt;dbl&gt;  &lt;dbl&gt;      &lt;dbl&gt;
+ 1 Male            2000 Non-Hispanic White                596. 230099   38235928
+ 2 Male            2000 Non-Hispanic Black                701.  31284    7389685
+ 3 Male            2000 Non-Hispanic Americ…              380.    540     267281
+ 4 Male            2000 Non-Hispanic Asian …              380.  10424    4093787
+ 5 Male            2000 Hispanic (All Races)              467.  24382   13167898
+ 6 Male            2001 Non-Hispanic White                608. 237493   38291106
+ 7 Male            2001 Non-Hispanic Black                710.  32474    7464627
+ 8 Male            2001 Non-Hispanic Americ…              469.    683     269346
+ 9 Male            2001 Non-Hispanic Asian …              387   11226    4247870
+10 Male            2001 Hispanic (All Races)              471.  26171   13600715
+# ℹ 230 more rows</code></pre>
+</div>
+</div>
+<p>The data has been cleaned up, so let’s start investigating it. Group the data by sex then by year of diagnosis, total the age adjusted rates for each race/origin, then plot and connect each observation with a line.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>inc_rates <span class="sc">|&gt;</span> <span class="fu">group_by</span>(sex, year_diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">age_adjusted_rate =</span> <span class="fu">sum</span>(age_adjusted_rate), <span class="at">.groups =</span> <span class="st">"drop_last"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span>year_diagnosis, <span class="at">y=</span>age_adjusted_rate, <span class="at">color=</span>sex)) <span class="sc">+</span> </span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth=</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Trends in Age-Adjusted Cancer Incidence Rates by Sex"</span>, <span class="at">x=</span><span class="st">"Year"</span>, <span class="at">y=</span><span class="st">"Age-Adjusted Rate"</span>, <span class="at">color=</span><span class="st">"Sex"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="SEER_exploration_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>There’s a few notable things in the above plot. Males overall have a higher cancer incidence rate, but this rate has been on the decline and is approaching equality with females. For their part, females have seen a modest increase in cancer incidence. There is a clear dip in 2020 in both populations because of COVID-19 leading to decreased detection of cancer. There are many possible explanations for why males experience higher rates of cancer, such as being taller than women on average or having a higher rate of smoking (see References 1 and 2).</p>
+<p>Next, I’ll do a similar plot but for race/origin. To avoid a cluttered legend, temporarily re-label each race with a shorter version of the labels provided by SEER.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>race_origin_raw <span class="ot">&lt;-</span> inc_rates <span class="sc">|&gt;</span> <span class="fu">distinct</span>(race_origin) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(race_origin)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>race_origin_short <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Hispanic (All Races)"</span>, <span class="st">"American Indian/Alaska Native"</span>, <span class="st">"Asian or Pacific Islander "</span>, <span class="st">"Black"</span>, <span class="st">"White"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>inc_rates <span class="sc">|&gt;</span> <span class="fu">group_by</span>(race_origin, year_diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">race_origin =</span> <span class="fu">replace_values</span>(race_origin, <span class="at">from=</span><span class="fu">deframe</span>(race_origin_raw), <span class="at">to=</span>race_origin_short)) <span class="sc">|&gt;</span> </span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">age_adjusted_rate =</span> <span class="fu">sum</span>(age_adjusted_rate), <span class="at">.groups =</span> <span class="st">"drop_last"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span>year_diagnosis, <span class="at">y=</span>age_adjusted_rate, <span class="at">color=</span>race_origin)) <span class="sc">+</span> </span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth=</span><span class="dv">2</span>) <span class="sc">+</span> </span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Trends in Age-Adjusted Cancer Incidence Rates by Race/Origin"</span>, <span class="at">x=</span><span class="st">"Year"</span>, <span class="at">y=</span><span class="st">"Age-Adjusted Rate"</span>, <span class="at">color=</span><span class="st">"Race/Origin"</span>) <span class="sc">+</span> </span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"bottom"</span>) <span class="sc">+</span> <span class="fu">guides</span>(<span class="at">color=</span><span class="fu">guide_legend</span>(<span class="at">nrow=</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="SEER_exploration_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Asian or Pacific Islander come out as having the lowest cancer incidence, with Hispanic people just above them. A possible reason that Asian or Pacific Islander people have the lowest rate is a cultural emphasis on health and taking preventative measures, for example, they were vaccinated for COVID-19 at a higher than expected rate (Reference 3). This explanation does not hold for Hispanic people, however, who were vaccinated at about the expected rate. American Indian/Alaska Native people began with a very low incidence in the year 2000, just above that of Asian or Pacific Islander people, but have rapidly risen to be just below Black people. Finally, White people and Black people have comparable incidence rates throughout this time period, but around 2012, White people began to have a slightly higher incidence rate, whereas Black people had the higher incidence previously.</p>
+<p>To wrap up the first part, let’s split the data up by race/origin and sex at the same time.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>inc_rates <span class="sc">|&gt;</span> <span class="fu">group_by</span>(race_origin, sex, year_diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">race_origin =</span> <span class="fu">replace_values</span>(race_origin, <span class="at">from=</span><span class="fu">deframe</span>(race_origin_raw), <span class="at">to=</span>race_origin_short)) <span class="sc">|&gt;</span> </span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">age_adjusted_rate =</span> <span class="fu">sum</span>(age_adjusted_rate), <span class="at">.groups =</span> <span class="st">"drop_last"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span>year_diagnosis, <span class="at">y=</span>age_adjusted_rate, <span class="at">color=</span>race_origin)) <span class="sc">+</span> </span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth=</span><span class="dv">2</span>) <span class="sc">+</span> </span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>sex) <span class="sc">+</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Trends in Age-Adjusted Cancer Incidence Rates by Sex and Race/Origin"</span>, <span class="at">x=</span><span class="st">"Year"</span>, <span class="at">y=</span><span class="st">"Age-Adjusted Rate"</span>, <span class="at">color=</span><span class="st">"Race/Origin"</span>) <span class="sc">+</span> </span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"bottom"</span>) <span class="sc">+</span> </span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">color=</span><span class="fu">guide_legend</span>(<span class="at">nrow=</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="SEER_exploration_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>These plots make apparent what the previous two plots hinted at: the rise in cancer incidence for females is explained almost entirely by a rise in the rate for American Indian/Alaska Native females. The rates for all other female race/origin groups remain mostly steady. The rise in cancer incidence rates for American Indian/Alaska Native people could be due to increased screening or it could be due to changes in risk factors. In general, many groups of American Indian/Alaska Native people have high risk factors for cancer, such as higher rates of tobacco use and obesity (Reference 5). The plot for males is in line with what’s expected given the previous graphs, although it is notable that American Indian/Alaska Native men only had a slight increase in cancer incidence.</p>
+</section>
+<section id="which-types-of-cancers-drive-these-disparities" class="level2">
+<h2 class="anchored" data-anchor-id="which-types-of-cancers-drive-these-disparities">Which Types of Cancers Drive These Disparities?</h2>
+<p>The natural next step is to consider possible causes for these disparities. The first step to doing that is to examine which types of cancers are causing these trends in the data. SEER provides data by site, but these sites are also grouped into categories along with aggregated statistics, similar to the aggregated statistics filtered out previously. To prevent breaking the data into too small of pieces to examine (because of a lack of data), the higher-level categories have been selected. For example, Nose, Nasal Cavity, and Middle Ear; Larynx; Lung and Bronchus; Pleura; and Trachea, Mediastinum and Other Respiratory Organs are collectively grouped together as Respiratory System. Aside from the new step of choosing which sites to keep, the same filtering needs to be applied to this data also.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sites_keep <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Oral Cavity and Pharynx"</span>,<span class="st">"Digestive System"</span>,<span class="st">"Respiratory System"</span>,<span class="st">"Bones and Joints"</span>,<span class="st">"Soft Tissue including Heart"</span>,<span class="st">"Skin excluding Basal and Squamous"</span>,<span class="st">"Breast"</span>,<span class="st">"Female Genital System"</span>,<span class="st">"Male Genital System"</span>,<span class="st">"Urinary System"</span>,<span class="st">"Eye and Orbit"</span>,<span class="st">"Brain and Other Nervous System"</span>,<span class="st">"Endocrine System"</span>,<span class="st">"Lymphoma"</span>,<span class="st">"Myeloma"</span>,<span class="st">"Leukemia"</span>,<span class="st">"Mesothelioma"</span>,<span class="st">"Kaposi Sarcoma"</span>,<span class="st">"Miscellaneous"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>inc_rates_site_col_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"year_diagnosis"</span>, <span class="st">"sex"</span>, <span class="st">"race_origin"</span>, <span class="st">"site"</span>,  <span class="st">"age_adjusted_rate"</span>, <span class="st">"count"</span>, <span class="st">"population"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>inc_rates_site <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/CancerIncidenceRatesPerSite.csv"</span>, <span class="at">col_names=</span>inc_rates_site_col_names, <span class="at">skip=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Rows: 45900 Columns: 7
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr (4): year_diagnosis, sex, race_origin, site
+dbl (3): age_adjusted_rate, count, population
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>inc_rates_site <span class="ot">&lt;-</span> inc_rates_site <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(<span class="fu">grepl</span>(<span class="st">".*and.*"</span>, sex)) <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(<span class="fu">grepl</span>(<span class="st">".*-.*"</span>, year_diagnosis)) <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(<span class="fu">grepl</span>(<span class="st">".*ethnicities"</span>, race_origin)) <span class="sc">|&gt;</span> <span class="fu">filter</span>(site <span class="sc">%in%</span> sites_keep)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>inc_rates_site <span class="ot">&lt;-</span> inc_rates_site <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(year_diagnosis, as.double))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The data has been filtered and tidied, it’s time to measure disparities per cancer site. However, what is disparity? A somewhat naive way to measure disparity is to take the group with the highest incidence and divide it by the lowest incidence for each year. This method could be called naive because it discards information about other groups that may be important and it discards the names of the actual groups involved. For example, in this data, there are five groups for race/origin. This measure would allow us to say that one race/origin experiences a type of cancer with, say, five times the rate that another group does, without telling us which groups they are or anything about the other three groups. On the other hand, this measure is simple to calculate and interpret and can serve as an indicator for further review.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>disparities_race <span class="ot">&lt;-</span> inc_rates_site <span class="sc">|&gt;</span> </span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span>count<span class="sc">:</span>population) <span class="sc">|&gt;</span> </span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from=</span>sex, <span class="at">values_from=</span>age_adjusted_rate) <span class="sc">|&gt;</span> </span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">age_adjusted_rate =</span> Male<span class="sc">+</span>Female) <span class="sc">|&gt;</span> </span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis, site) <span class="sc">|&gt;</span> </span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">max=</span><span class="fu">max</span>(age_adjusted_rate), <span class="at">min=</span><span class="fu">min</span>(age_adjusted_rate), <span class="at">.groups =</span> <span class="st">"drop_last"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">disparity =</span> max<span class="sc">/</span>min) <span class="sc">|&gt;</span> </span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity))</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>disparities_race <span class="sc">|&gt;</span> <span class="fu">filter</span>(year_diagnosis <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2000</span>,<span class="dv">2010</span>,<span class="dv">2020</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(disparity, <span class="at">n=</span><span class="dv">5</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity)) <span class="sc">|&gt;</span> </span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span><span class="fu">fct_inorder</span>(site), <span class="at">y=</span>disparity, <span class="at">fill=</span>site)) <span class="sc">+</span> </span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span> </span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>year_diagnosis, <span class="at">scales=</span><span class="st">"free_x"</span>) <span class="sc">+</span> </span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Top Five Disparities in Race/Origin for Cancer Incidence by Year"</span>, <span class="at">x=</span><span class="st">"Site"</span>, <span class="at">y=</span><span class="st">"Disparity"</span>) <span class="sc">+</span> </span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">10</span>,<span class="at">angle=</span><span class="dv">60</span>,<span class="at">hjust=</span><span class="dv">1</span>,<span class="at">vjust=</span><span class="dv">1</span>), <span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="SEER_exploration_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This graph can be used to make statements like: “In the year 2000, one race/origin group was diagnosed with Kaposi Sarcoma at a rate 7.5 times higher than another race/origin group.” Skin excluding Basal and Squamous is a major driver of disparity in cancer incidence by race/origin. While people with paler skin are more likely to get skin cancer, there are also deeper reasons for this disparity, such as people with darker skin being less likely to suspect they have skin cancer and see a doctor along with doctors having less training on identifying skin cancer in people of color (Reference 6). Eye and Orbit is another type of cancer to consider, with one study finding that people who are non-White, uninsured or have government-funded insurance, or have nonmetropolitan residence have significantly greater odds of extraocular disease. While unrelated to incidence, another interesting finding of the study is disparity in treatment strategy with enucleations being overrepresented among Hispanic patients, patients with government-funded insurance, and those who live in nonmetropolitan areas (Reference 7). Kaposi Sarcoma will be address more in the next section.</p>
+<p>Next, let’s do the same but with sex.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>disparities_sex <span class="ot">&lt;-</span> inc_rates_site <span class="sc">|&gt;</span> </span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span>count<span class="sc">:</span>population) <span class="sc">|&gt;</span> </span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from=</span>race_origin, <span class="at">values_from=</span>age_adjusted_rate) <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">age_adjusted_rate =</span> <span class="fu">rowSums</span>(<span class="fu">across</span>(<span class="st">`</span><span class="at">Non-Hispanic White</span><span class="st">`</span><span class="sc">:</span><span class="st">`</span><span class="at">Hispanic (All Races)</span><span class="st">`</span>))) <span class="sc">|&gt;</span> </span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span><span class="st">`</span><span class="at">Non-Hispanic White</span><span class="st">`</span><span class="sc">:</span><span class="st">`</span><span class="at">Hispanic (All Races)</span><span class="st">`</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(age_adjusted_rate<span class="sc">==</span><span class="dv">0</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">site =</span> <span class="fu">replace_values</span>(site, <span class="at">from=</span><span class="fu">c</span>(<span class="st">"Female Genital System"</span>, <span class="st">"Male Genital System"</span>), <span class="at">to=</span><span class="st">"Genital System"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis, site) <span class="sc">|&gt;</span> </span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">max=</span><span class="fu">max</span>(age_adjusted_rate), <span class="at">min=</span><span class="fu">min</span>(age_adjusted_rate), <span class="at">.groups=</span><span class="st">"drop_last"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">disparity =</span> max<span class="sc">/</span>min) <span class="sc">|&gt;</span> </span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity))</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>disparities_sex <span class="sc">|&gt;</span> <span class="fu">filter</span>(year_diagnosis <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2000</span>,<span class="dv">2010</span>,<span class="dv">2020</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(disparity, <span class="at">n=</span><span class="dv">5</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity)) <span class="sc">|&gt;</span> </span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span><span class="fu">fct_inorder</span>(site), <span class="at">y=</span>disparity, <span class="at">fill=</span>site)) <span class="sc">+</span> </span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span> </span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>year_diagnosis, <span class="at">scales=</span><span class="st">"free_x"</span>) <span class="sc">+</span> </span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Top Five Disparities in Sex for Cancer Incidence by Year"</span>, <span class="at">x=</span><span class="st">"Site"</span>, <span class="at">y=</span><span class="st">"Disparity"</span>) <span class="sc">+</span> </span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">10</span>,<span class="at">angle=</span><span class="dv">60</span>,<span class="at">hjust=</span><span class="dv">1</span>,<span class="at">vjust=</span><span class="dv">1</span>), <span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="SEER_exploration_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>As could be guessed, Breast cancer has by far the biggest disparity by sex. Breast cancer is rare in males because males have very little breast tissue compared to females, so while it is possible there is some reason for further investigation, Breast cancer should be filtered out because this disparity cannot be controlled and because its presence makes examination of other cancers more difficult. For similar biological reasons, it may not make sense to compare Male Genital System to Female Genital System in this way, so those will also be filtered out.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>disparities_sex <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(site <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Breast"</span>,<span class="st">"Genital System"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year_diagnosis <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2000</span>,<span class="dv">2010</span>,<span class="dv">2020</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(disparity, <span class="at">n=</span><span class="dv">5</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity)) <span class="sc">|&gt;</span> </span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span><span class="fu">fct_inorder</span>(site), <span class="at">y=</span>disparity, <span class="at">fill=</span>site)) <span class="sc">+</span> </span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span> </span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>year_diagnosis, <span class="at">scales=</span><span class="st">"free_x"</span>) <span class="sc">+</span> </span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Top Five Disparities in Sex for Cancer Incidence by Year"</span>, <span class="at">x=</span><span class="st">"Site"</span>, <span class="at">y=</span><span class="st">"Disparity"</span>) <span class="sc">+</span> </span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">10</span>,<span class="at">angle=</span><span class="dv">60</span>,<span class="at">hjust=</span><span class="dv">1</span>,<span class="at">vjust=</span><span class="dv">1</span>), <span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="SEER_exploration_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Kaposi Sarcoma continues to be a driver of disparity in cancer, but Skin excluding Basal and Squamous has dropped off completely compared to race/origin. Kaposi Sarcoma is linked to HIV, which disproportionately affects different racial/origin groups and sexes (Reference 8). Mesothelioma shows an interesting trend: it is the second-highest driver of disparity in 2000 and 2010, but drops to fifth in 2020. Mesothelioma is linked to asbestos exposure, which males are more likely to be exposed to because of their occupation (Reference 9).</p>
+</section>
+<section id="another-measure-of-disparity" class="level2">
+<h2 class="anchored" data-anchor-id="another-measure-of-disparity">Another Measure of Disparity</h2>
+<p>As previously mentioned, the measure of disparity used above is flawed. These flaws could be addressed by considering a different measure of disparity: standard deviation. Standard deviation has the desirable properties of being 0 if all groups are perfectly equal, increases as differences between the groups increase, and takes into account all groups (rather than just the minimum and maximum). Quickly re-creating the above plots with standard deviation, there is a dramatic shift in which types of cancers appear.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>stdev_race <span class="ot">&lt;-</span> inc_rates_site <span class="sc">|&gt;</span> </span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span>count<span class="sc">:</span>population) <span class="sc">|&gt;</span> </span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from=</span>sex, <span class="at">values_from=</span>age_adjusted_rate) <span class="sc">|&gt;</span> </span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">age_adjusted_rate =</span> Male<span class="sc">+</span>Female) <span class="sc">|&gt;</span> </span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis, site) <span class="sc">|&gt;</span> </span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">disparity=</span><span class="fu">sd</span>(age_adjusted_rate), <span class="at">.groups =</span> <span class="st">"drop_last"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity))</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>stdev_race <span class="sc">|&gt;</span> <span class="fu">filter</span>(year_diagnosis <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2000</span>,<span class="dv">2010</span>,<span class="dv">2020</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(disparity, <span class="at">n=</span><span class="dv">5</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity)) <span class="sc">|&gt;</span> </span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span><span class="fu">fct_inorder</span>(site), <span class="at">y=</span>disparity, <span class="at">fill=</span>site)) <span class="sc">+</span> </span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span> </span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>year_diagnosis, <span class="at">scales=</span><span class="st">"free_x"</span>) <span class="sc">+</span> </span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Top Five Disparities in Race/Origin for Cancer Incidence by Year"</span>, <span class="at">x=</span><span class="st">"Site"</span>, <span class="at">y=</span><span class="st">"Standard Deviation"</span>) <span class="sc">+</span> </span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">10</span>,<span class="at">angle=</span><span class="dv">60</span>,<span class="at">hjust=</span><span class="dv">1</span>,<span class="at">vjust=</span><span class="dv">1</span>), <span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="SEER_exploration_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>stdev_sex <span class="ot">&lt;-</span> inc_rates_site <span class="sc">|&gt;</span> </span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span>count<span class="sc">:</span>population) <span class="sc">|&gt;</span> </span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from=</span>race_origin, <span class="at">values_from=</span>age_adjusted_rate) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">age_adjusted_rate =</span> <span class="fu">rowSums</span>(<span class="fu">across</span>(<span class="st">`</span><span class="at">Non-Hispanic White</span><span class="st">`</span><span class="sc">:</span><span class="st">`</span><span class="at">Hispanic (All Races)</span><span class="st">`</span>))) <span class="sc">|&gt;</span> </span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span><span class="st">`</span><span class="at">Non-Hispanic White</span><span class="st">`</span><span class="sc">:</span><span class="st">`</span><span class="at">Hispanic (All Races)</span><span class="st">`</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(age_adjusted_rate<span class="sc">==</span><span class="dv">0</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">site =</span> <span class="fu">replace_values</span>(site, <span class="at">from=</span><span class="fu">c</span>(<span class="st">"Female Genital System"</span>, <span class="st">"Male Genital System"</span>), <span class="at">to=</span><span class="st">"Genital System"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis, site) <span class="sc">|&gt;</span> </span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">disparity=</span><span class="fu">sd</span>(age_adjusted_rate), <span class="at">.groups=</span><span class="st">"drop_last"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity))</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>stdev_sex <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(site <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Breast"</span>,<span class="st">"Genital System"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year_diagnosis <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2000</span>,<span class="dv">2010</span>,<span class="dv">2020</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year_diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(disparity, <span class="at">n=</span><span class="dv">5</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(disparity)) <span class="sc">|&gt;</span> </span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span><span class="fu">fct_inorder</span>(site), <span class="at">y=</span>disparity, <span class="at">fill=</span>site)) <span class="sc">+</span> </span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span> </span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>year_diagnosis, <span class="at">scales=</span><span class="st">"free_x"</span>) <span class="sc">+</span> </span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Top Five Disparities in Sex for Cancer Incidence by Year"</span>, <span class="at">x=</span><span class="st">"Site"</span>, <span class="at">y=</span><span class="st">"Standard Deviation"</span>) <span class="sc">+</span> </span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">10</span>,<span class="at">angle=</span><span class="dv">60</span>,<span class="at">hjust=</span><span class="dv">1</span>,<span class="at">vjust=</span><span class="dv">1</span>), <span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="SEER_exploration_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>While the dramatic difference is to be expected for race/origin, it is less obvious the one for sex would remain the same since there are only two sexes as opposed to five race/origin groups. The cause of this change is likely that the original measure for disparity becomes infinitely large as the minimum value becomes smaller, so cancer sites with small minimum values are represented by very large disparity values. Standard deviation does not use ratios, so it is not as sensitive to very large or very small numbers. The downside of using standard deviation is that the numbers are not as meaningful in an absolute sense unless you make assumptions about the underlying distribution the data comes from. Further, by comparing standard deviations for different groups, there is an implicit assumption that different types of cancers have the same underlying distribution.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>This report has investigated what disparities exist in cancer based on sex and race/origin, discussed possible causes of disparity for some types of cancers, and compared two possible measures of disparity. For the time period investigated, 2000-2023, disparities in cancer incidence in the U.S. do not seem to be worsening overall. The major exception to this is American Indian/Alaska Native people, whose age-adjusted cancer incidence rates increased over this period. One measure of disparity identified Kaposi Sarcoma as a major driver of disparity by both race/origin and sex. However, while having an easy interpretation, this measure was found to be overly sensitive to types of cancers that are rare in a particular group of people (e.g., Breast cancer in males). The other measure of disparity addressed this issue and found that cancers in the Digestive System and Respiratory System to be drivers of disparity by both classifications.</p>
+</section>
+<section id="data-source" class="level2">
+<h2 class="anchored" data-anchor-id="data-source">Data Source</h2>
+<p>Age-adjusted Cancer Incidence Rates by Race, Sex Surveillance, Epidemiology, and End Results (SEER) Program (www.seer.cancer.gov) SEER*Stat Database: Incidence - SEER Research Limited-Field Data, 21 Registries, Nov 2025 Sub (2000-2023) - Linked To County Attributes - Time Dependent (1990-2024) Income/Rurality, 1969-2024 Counties, National Cancer Institute, DCCPS, Surveillance Research Program, released April 2026, based on the November 2025 submission.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ol type="1">
+<li><p>Giovannucci, E. A growing link—what is the role of height in cancer risk?.&nbsp;<em>Br J Cancer</em>&nbsp;<strong>120</strong>, 575–576 (2019). https://doi.org/10.1038/s41416-018-0370-9</p></li>
+<li><p>NIDA. 2020, January 1. Are there sex differences in tobacco smoking?. Retrieved from https://nida.nih.gov/publications/research-reports/tobacco-nicotine-e-cigarettes/are-there-sex-differences-in-tobacco-smoking on 2026, July 8</p></li>
+<li><p>Wrigley-Field, E., Berry, K. M., &amp; Persad, G. (2022). Race-specific, state-specific COVID-19 vaccination rates adjusted for age.&nbsp;<em>Socius</em>,&nbsp;<em>8</em>, 23780231221082401.</p></li>
+<li><p>Boffetta, P. (2006). Human cancer from environmental pollutants: the epidemiological evidence.&nbsp;<em>Mutation Research/Genetic Toxicology and Environmental Mutagenesis</em>,&nbsp;<em>608</em>(2), 157-162.</p></li>
+<li><p>Cobb, N., Espey, D., &amp; King, J. (2014). Health behaviors and risk factors among American Indians and Alaska Natives, 2000–2010. American journal of public health, 104(S3), S481-S489.</p></li>
+<li><p>Shao, K., &amp; Feng, H. (2022). Racial and ethnic healthcare disparities in skin cancer in the United States: a review of existing inequities, contributing factors, and potential solutions. The Journal of clinical and aesthetic dermatology, 15(7), 16.</p></li>
+<li><p>So, J. Y., Pershing, S., Pollom, E. L., Hiniker, S. M., &amp; Afshar, A. R. (2025). Disparities in United States retinoblastoma presentation, management, and local recurrence in the National Cancer Database, 2004–2016.&nbsp;<em>Ophthalmology Retina</em>,&nbsp;<em>9</em>(5), 465-475.</p></li>
+<li><p>Lightfoot, M., Milburn, N., &amp; Stanga, L. L. (2021). Addressing health disparities in HIV: introduction to the special issue. JAIDS Journal of Acquired Immune Deficiency Syndromes, 88(S1), S1-S5.</p></li>
+<li><p>Li, X., Su, X., Wei, L., Zhang, J., Shi, D., &amp; Wang, Z. (2024). Assessing trends and burden of occupational exposure to asbestos in the United States: a comprehensive analysis from 1990 to 2019.&nbsp;<em>BMC public health</em>,&nbsp;<em>24</em>(1), 1404.</p></li>
+</ol>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
