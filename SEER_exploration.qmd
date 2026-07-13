@@ -1,5 +1,10 @@
 ---
 title: "Investigating Disparities in Cancer Incidence by Sex and Race/Origin"
+author: "Don Wapenski"
+date: 2026-07-13
+date-format: long
+format: pdf
+bibliography: references.bib
 ---
 
 ## Introduction
@@ -12,7 +17,7 @@ The primary purpose of this report is to serve as an excuse to learn R, tidyvers
 
 Before diving into the data, it is important to understand the statistic the data provides: age-adjusted cancer incidence rates. If a person wanted a regular cancer incidence rate, they would measure the number of people diagnosed with cancer in a region and divide by the total population of the region. Because these numbers tend to be quite small, it is common then multiply by 100,000 and talk about the incidence rate per 100,000 people. However, the data produced by this process suffers from a confounding variable: age. If one population has many more older people than another, the older population will show a higher cancer incidence even if all other factors are the same. To mitigate this effect, we can also measure the age of people diagnosed with cancer and multiply the number of diagnoses for each age group with a weight calculated from the proportion for each age group from some standard population. The common standard population for this purpose is the 2000 U.S. standard population. This would presumably become inaccurate if age demographics shift over time, but this allows direct comparison of cancer incidence rates and switching standards can be cumbersome.
 
-An inherent limitation of the data is its geographic coverage. While it covers about 47.9% of the United States population, it is not uniformly distributed. The geographic areas covered are: California, Connecticut, Hawai'i, Iowa, New Mexico, Seattle (Puget Sound), Utah, Alaska Natives, Rural Georgia, Kentucky, Louisiana, New Jersey, Atlanta (Metropolitan), Greater Georgia, Idaho, New York, Illinois, Texas. Environmental factors can have an effect on cancer incidence rates (Reference 4), so there should be some hesitancy when attempting to generalize to the whole United States population from this data.
+An inherent limitation of the data is its geographic coverage. While it covers about 47.9% of the United States population, it is not uniformly distributed. The geographic areas covered are: California, Connecticut, Hawai'i, Iowa, New Mexico, Seattle (Puget Sound), Utah, Alaska Natives, Rural Georgia, Kentucky, Louisiana, New Jersey, Atlanta (Metropolitan), Greater Georgia, Idaho, New York, Illinois, Texas. Environmental factors can have an effect on cancer incidence rates [@boffetta2006human], so there should be some hesitancy when attempting to generalize to the whole United States population from this data.
 
 ## What Disparities Exist?
 
@@ -23,8 +28,10 @@ Let's begin by importing data. The SEERStat software can be used to query SEER's
 #| warning: false
 #| output: false
 library(tidyverse)
-inc_rates_col_names <- c("sex", "year_diagnosis", "race_origin", "age_adjusted_rate", "count", "population")
-inc_rates <- read_csv("data/CancerIncidenceRatesBySexAndRace.csv", col_names=inc_rates_col_names, skip=1)
+inc_rates_col_names <- c("sex", "year_diagnosis", "race_origin", 
+                         "age_adjusted_rate", "count", "population")
+inc_rates <- read_csv("data/CancerIncidenceRatesBySexAndRace.csv", 
+                      col_names=inc_rates_col_names, skip=1)
 ```
 
 Data imported! Taking a look at it, some issues become immediately apparent.
@@ -52,52 +59,72 @@ The data has been cleaned up, so let's start investigating it. Group the data by
 inc_rates |> group_by(sex, year_diagnosis) |> 
   summarize(age_adjusted_rate = sum(age_adjusted_rate), .groups = "drop_last") |> 
   ggplot(aes(x=year_diagnosis, y=age_adjusted_rate, color=sex)) + 
-  geom_line(linewidth=2) + labs(title="Trends in Age-Adjusted Cancer Incidence Rates by Sex", x="Year", y="Age-Adjusted Rate", color="Sex")
+  geom_line(linewidth=2) + 
+  labs(title="Trends in Cancer Incidence Rates by Sex", x="Year", 
+       y="Age-Adjusted Rate", color="Sex")
 ```
 
-There's a few notable things in the above plot. Males overall have a higher cancer incidence rate, but this rate has been on the decline and is approaching equality with females. For their part, females have seen a modest increase in cancer incidence. There is a clear dip in 2020 in both populations because of COVID-19 leading to decreased detection of cancer. There are many possible explanations for why males experience higher rates of cancer, such as being taller than women on average or having a higher rate of smoking (see References 1 and 2).
+There's a few notable things in the above plot. Males overall have a higher cancer incidence rate, but this rate has been on the decline and is approaching equality with females. For their part, females have seen a modest increase in cancer incidence. There is a clear dip in 2020 in both populations because of COVID-19 leading to decreased detection of cancer. There are many possible explanations for why males experience higher rates of cancer, such as being taller than women on average or having a higher rate of smoking[@giovannucci2019growing; @tobacco2020].
 
 Next, I'll do a similar plot but for race/origin. To avoid a cluttered legend, temporarily re-label each race with a shorter version of the labels provided by SEER.
 
 ```{r}
 race_origin_raw <- inc_rates |> distinct(race_origin) |> arrange(race_origin)
-race_origin_short <- c("Hispanic (All Races)", "American Indian/Alaska Native", "Asian or Pacific Islander ", "Black", "White")
+race_origin_short <- c("Hispanic (All Races)", "American Indian/Alaska Native",
+                       "Asian or Pacific Islander ", "Black", "White")
 inc_rates |> group_by(race_origin, year_diagnosis) |> 
-  mutate(race_origin = replace_values(race_origin, from=deframe(race_origin_raw), to=race_origin_short)) |> 
+  mutate(race_origin = replace_values(race_origin, 
+                      from=deframe(race_origin_raw), to=race_origin_short)) |> 
   summarize(age_adjusted_rate = sum(age_adjusted_rate), .groups = "drop_last") |> 
   ggplot(aes(x=year_diagnosis, y=age_adjusted_rate, color=race_origin)) + 
   geom_line(linewidth=2) + 
-  labs(title="Trends in Age-Adjusted Cancer Incidence Rates by Race/Origin", x="Year", y="Age-Adjusted Rate", color="Race/Origin") + 
+  labs(title="Trends in Cancer Incidence Rates by Race/Origin", x="Year", 
+       y="Age-Adjusted Rate", color="Race/Origin") + 
   theme(legend.position="bottom") + guides(color=guide_legend(nrow=2))
 ```
 
-Asian or Pacific Islander come out as having the lowest cancer incidence, with Hispanic people just above them. A possible reason that Asian or Pacific Islander people have the lowest rate is a cultural emphasis on health and taking preventative measures, for example, they were vaccinated for COVID-19 at a higher than expected rate (Reference 3). This explanation does not hold for Hispanic people, however, who were vaccinated at about the expected rate. American Indian/Alaska Native people began with a very low incidence in the year 2000, just above that of Asian or Pacific Islander people, but have rapidly risen to be just below Black people. Finally, White people and Black people have comparable incidence rates throughout this time period, but around 2012, White people began to have a slightly higher incidence rate, whereas Black people had the higher incidence previously.
+Asian or Pacific Islander come out as having the lowest cancer incidence, with Hispanic people just above them. A possible reason that Asian or Pacific Islander people have the lowest rate is a cultural emphasis on health and taking preventative measures, for example, they were vaccinated for COVID-19 at a higher than expected rate [@wrigley2022race]. This explanation does not hold for Hispanic people, however, who were vaccinated at about the expected rate. American Indian/Alaska Native people began with a very low incidence in the year 2000, just above that of Asian or Pacific Islander people, but have rapidly risen to be just below Black people. Finally, White people and Black people have comparable incidence rates throughout this time period, but around 2012, White people began to have a slightly higher incidence rate, whereas Black people had the higher incidence previously.
 
 To wrap up the first part, let's split the data up by race/origin and sex at the same time.
 
 ```{r}
 inc_rates |> group_by(race_origin, sex, year_diagnosis) |> 
-  mutate(race_origin = replace_values(race_origin, from=deframe(race_origin_raw), to=race_origin_short)) |> 
+  mutate(race_origin = replace_values(race_origin, 
+                    from=deframe(race_origin_raw), to=race_origin_short)) |> 
   summarize(age_adjusted_rate = sum(age_adjusted_rate), .groups = "drop_last") |> 
   ggplot(aes(x=year_diagnosis, y=age_adjusted_rate, color=race_origin)) + 
   geom_line(linewidth=2) + 
   facet_wrap(~sex) +
-  labs(title="Trends in Age-Adjusted Cancer Incidence Rates by Sex and Race/Origin", x="Year", y="Age-Adjusted Rate", color="Race/Origin") + 
+  labs(title="Trends in Cancer Incidence Rates by Sex and Race/Origin", 
+       x="Year", y="Age-Adjusted Rate", color="Race/Origin") + 
   theme(legend.position="bottom") + 
   guides(color=guide_legend(nrow=2))
 ```
 
-These plots make apparent what the previous two plots hinted at: the rise in cancer incidence for females is explained almost entirely by a rise in the rate for American Indian/Alaska Native females. The rates for all other female race/origin groups remain mostly steady. The rise in cancer incidence rates for American Indian/Alaska Native people could be due to increased screening or it could be due to changes in risk factors. In general, many groups of American Indian/Alaska Native people have high risk factors for cancer, such as higher rates of tobacco use and obesity (Reference 5). The plot for males is in line with what's expected given the previous graphs, although it is notable that American Indian/Alaska Native men only had a slight increase in cancer incidence.
+These plots make apparent what the previous two plots hinted at: the rise in cancer incidence for females is explained almost entirely by a rise in the rate for American Indian/Alaska Native females. The rates for all other female race/origin groups remain mostly steady. The rise in cancer incidence rates for American Indian/Alaska Native people could be due to increased screening or it could be due to changes in risk factors. In general, many groups of American Indian/Alaska Native people have high risk factors for cancer, such as higher rates of tobacco use and obesity [@cobb2014health]. The plot for males is in line with what's expected given the previous graphs, although it is notable that American Indian/Alaska Native men only had a slight increase in cancer incidence.
 
 ## Which Types of Cancers Drive These Disparities?
 
 The natural next step is to consider possible causes for these disparities. The first step to doing that is to examine which types of cancers are causing these trends in the data. SEER provides data by site, but these sites are also grouped into categories along with aggregated statistics, similar to the aggregated statistics filtered out previously. To prevent breaking the data into too small of pieces to examine (because of a lack of data), the higher-level categories have been selected. For example, Nose, Nasal Cavity, and Middle Ear; Larynx; Lung and Bronchus; Pleura; and Trachea, Mediastinum and Other Respiratory Organs are collectively grouped together as Respiratory System. Aside from the new step of choosing which sites to keep, the same filtering needs to be applied to this data also.
 
 ```{r}
-sites_keep <- c("Oral Cavity and Pharynx","Digestive System","Respiratory System","Bones and Joints","Soft Tissue including Heart","Skin excluding Basal and Squamous","Breast","Female Genital System","Male Genital System","Urinary System","Eye and Orbit","Brain and Other Nervous System","Endocrine System","Lymphoma","Myeloma","Leukemia","Mesothelioma","Kaposi Sarcoma","Miscellaneous")
-inc_rates_site_col_names <- c("year_diagnosis", "sex", "race_origin", "site",  "age_adjusted_rate", "count", "population")
-inc_rates_site <- read_csv("data/CancerIncidenceRatesPerSite.csv", col_names=inc_rates_site_col_names, skip=1)
-inc_rates_site <- inc_rates_site |> filter_out(grepl(".*and.*", sex)) |> filter_out(grepl(".*-.*", year_diagnosis)) |> filter_out(grepl(".*ethnicities", race_origin)) |> filter(site %in% sites_keep)
+sites_keep <- c("Oral Cavity and Pharynx","Digestive System",
+                "Respiratory System","Bones and Joints",
+                "Soft Tissue including Heart",
+                "Skin excluding Basal and Squamous","Breast",
+                "Female Genital System","Male Genital System",
+                "Urinary System","Eye and Orbit",
+                "Brain and Other Nervous System","Endocrine System",
+                "Lymphoma","Myeloma","Leukemia","Mesothelioma",
+                "Kaposi Sarcoma","Miscellaneous")
+inc_rates_site_col_names <- c("year_diagnosis", "sex", "race_origin", "site",
+                    "age_adjusted_rate", "count", "population")
+inc_rates_site <- read_csv("data/CancerIncidenceRatesPerSite.csv", 
+              col_names=inc_rates_site_col_names, skip=1, show_col_types = FALSE)
+inc_rates_site <- inc_rates_site |> filter_out(grepl(".*and.*", sex)) |> 
+  filter_out(grepl(".*-.*", year_diagnosis)) |> 
+  filter_out(grepl(".*ethnicities", race_origin)) |> 
+  filter(site %in% sites_keep)
 inc_rates_site <- inc_rates_site |> mutate(across(year_diagnosis, as.double))
 ```
 
@@ -109,7 +136,10 @@ disparities_race <- inc_rates_site |>
   pivot_wider(names_from=sex, values_from=age_adjusted_rate) |> 
   mutate(age_adjusted_rate = Male+Female) |> 
   group_by(year_diagnosis, site) |> 
-  summarize(max=max(age_adjusted_rate), min=min(age_adjusted_rate), .groups = "drop_last") |> 
+  mutate(site = replace_values(site, from="Skin excluding Basal and Squamous", 
+                               to="Skin excl. Basal, Squamous")) |> 
+  summarize(max=max(age_adjusted_rate), min=min(age_adjusted_rate), 
+            .groups = "drop_last") |> 
   mutate(disparity = max/min) |> 
   arrange(desc(disparity))
 
@@ -120,11 +150,13 @@ disparities_race |> filter(year_diagnosis %in% c(2000,2010,2020)) |>
   ggplot(aes(x=fct_inorder(site), y=disparity, fill=site)) + 
   geom_col() + 
   facet_wrap(~year_diagnosis, scales="free_x") + 
-  labs(title="Top Five Disparities in Race/Origin for Cancer Incidence by Year", x="Site", y="Disparity") + 
-  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), legend.position = "none")
+  labs(title="Top Five Disparities in Race/Origin by Year", 
+       x="Site", y="Disparity") + 
+  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), 
+        legend.position = "none")
 ```
 
-This graph can be used to make statements like: "In the year 2000, one race/origin group was diagnosed with Kaposi Sarcoma at a rate 7.5 times higher than another race/origin group." Skin excluding Basal and Squamous is a major driver of disparity in cancer incidence by race/origin. While people with paler skin are more likely to get skin cancer, there are also deeper reasons for this disparity, such as people with darker skin being less likely to suspect they have skin cancer and see a doctor along with doctors having less training on identifying skin cancer in people of color (Reference 6). Eye and Orbit is another type of cancer to consider, with one study finding that people who are non-White, uninsured or have government-funded insurance, or have nonmetropolitan residence have significantly greater odds of extraocular disease. While unrelated to incidence, another interesting finding of the study is disparity in treatment strategy with enucleations being overrepresented among Hispanic patients, patients with government-funded insurance, and those who live in nonmetropolitan areas (Reference 7). Kaposi Sarcoma will be address more in the next section.
+This graph can be used to make statements like: "In the year 2000, one race/origin group was diagnosed with Kaposi Sarcoma at a rate 7.5 times higher than another race/origin group." Skin excluding Basal and Squamous is a major driver of disparity in cancer incidence by race/origin. While people with paler skin are more likely to get skin cancer, there are also deeper reasons for this disparity, such as people with darker skin being less likely to suspect they have skin cancer and see a doctor along with doctors having less training on identifying skin cancer in people of color [@shao2022racial]. Eye and Orbit is another type of cancer to consider, with one study finding that people who are non-White, uninsured or have government-funded insurance, or have nonmetropolitan residence have significantly greater odds of extraocular disease. While unrelated to incidence, another interesting finding of the study is disparity in treatment strategy with enucleations being overrepresented among Hispanic patients, patients with government-funded insurance, and those who live in nonmetropolitan areas [@so2025disparities]. Kaposi Sarcoma will be address more in the next section.
 
 Next, let's do the same but with sex.
 
@@ -132,12 +164,15 @@ Next, let's do the same but with sex.
 disparities_sex <- inc_rates_site |> 
   select(!count:population) |> 
   pivot_wider(names_from=race_origin, values_from=age_adjusted_rate) |>
-  mutate(age_adjusted_rate = rowSums(across(`Non-Hispanic White`:`Hispanic (All Races)`))) |> 
+  mutate(age_adjusted_rate = 
+           rowSums(across(`Non-Hispanic White`:`Hispanic (All Races)`))) |> 
   select(!`Non-Hispanic White`:`Hispanic (All Races)`) |> 
   filter_out(age_adjusted_rate==0) |> 
-  mutate(site = replace_values(site, from=c("Female Genital System", "Male Genital System"), to="Genital System")) |> 
+  mutate(site = replace_values(site, from=c("Female Genital System", 
+        "Male Genital System"), to="Genital System")) |> 
   group_by(year_diagnosis, site) |> 
-  summarize(max=max(age_adjusted_rate), min=min(age_adjusted_rate), .groups="drop_last") |> 
+  summarize(max=max(age_adjusted_rate), min=min(age_adjusted_rate), 
+            .groups="drop_last") |> 
   mutate(disparity = max/min) |> 
   arrange(desc(disparity))
 
@@ -148,8 +183,10 @@ disparities_sex |> filter(year_diagnosis %in% c(2000,2010,2020)) |>
   ggplot(aes(x=fct_inorder(site), y=disparity, fill=site)) + 
   geom_col() + 
   facet_wrap(~year_diagnosis, scales="free_x") + 
-  labs(title="Top Five Disparities in Sex for Cancer Incidence by Year", x="Site", y="Disparity") + 
-  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), legend.position = "none")
+  labs(title="Top Five Disparities in Sex by Year", 
+       x="Site", y="Disparity") + 
+  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), 
+        legend.position = "none")
 ```
 
 As could be guessed, Breast cancer has by far the biggest disparity by sex. Breast cancer is rare in males because males have very little breast tissue compared to females, so while it is possible there is some reason for further investigation, Breast cancer should be filtered out because this disparity cannot be controlled and because its presence makes examination of other cancers more difficult. For similar biological reasons, it may not make sense to compare Male Genital System to Female Genital System in this way, so those will also be filtered out.
@@ -163,11 +200,13 @@ disparities_sex |> filter_out(site %in% c("Breast","Genital System")) |>
   ggplot(aes(x=fct_inorder(site), y=disparity, fill=site)) + 
   geom_col() + 
   facet_wrap(~year_diagnosis, scales="free_x") + 
-  labs(title="Top Five Disparities in Sex for Cancer Incidence by Year", x="Site", y="Disparity") + 
-  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), legend.position = "none")
+  labs(title="Top Five Disparities in Sex by Year", 
+       x="Site", y="Disparity") + 
+  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), 
+        legend.position = "none")
 ```
 
-Kaposi Sarcoma continues to be a driver of disparity in cancer, but Skin excluding Basal and Squamous has dropped off completely compared to race/origin. Kaposi Sarcoma is linked to HIV, which disproportionately affects different racial/origin groups and sexes (Reference 8). Mesothelioma shows an interesting trend: it is the second-highest driver of disparity in 2000 and 2010, but drops to fifth in 2020. Mesothelioma is linked to asbestos exposure, which males are more likely to be exposed to because of their occupation (Reference 9).
+Kaposi Sarcoma continues to be a driver of disparity in cancer, but Skin excluding Basal and Squamous has dropped off completely compared to race/origin. Kaposi Sarcoma is linked to HIV, which disproportionately affects different racial/origin groups and sexes [@lightfoot2021addressing]. Mesothelioma shows an interesting trend: it is the second-highest driver of disparity in 2000 and 2010, but drops to fifth in 2020. Mesothelioma is linked to asbestos exposure, which males are more likely to be exposed to because of their occupation [@li2024assessing].
 
 ## Another Measure of Disparity
 
@@ -179,6 +218,8 @@ stdev_race <- inc_rates_site |>
   pivot_wider(names_from=sex, values_from=age_adjusted_rate) |> 
   mutate(age_adjusted_rate = Male+Female) |> 
   group_by(year_diagnosis, site) |> 
+  mutate(site = replace_values(site, from="Skin excluding Basal and Squamous", 
+                               to="Skin excl. Basal, Squamous")) |> 
   summarize(disparity=sd(age_adjusted_rate), .groups = "drop_last") |> 
   arrange(desc(disparity))
 
@@ -189,18 +230,22 @@ stdev_race |> filter(year_diagnosis %in% c(2000,2010,2020)) |>
   ggplot(aes(x=fct_inorder(site), y=disparity, fill=site)) + 
   geom_col() + 
   facet_wrap(~year_diagnosis, scales="free_x") + 
-  labs(title="Top Five Disparities in Race/Origin for Cancer Incidence by Year", x="Site", y="Standard Deviation") + 
-  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), legend.position = "none")
+  labs(title="Top Five Disparities in Race/Origin by Year", 
+       x="Site", y="Standard Deviation") + 
+  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), 
+        legend.position = "none")
 ```
 
 ```{r}
 stdev_sex <- inc_rates_site |> 
   select(!count:population) |> 
   pivot_wider(names_from=race_origin, values_from=age_adjusted_rate) |>
-  mutate(age_adjusted_rate = rowSums(across(`Non-Hispanic White`:`Hispanic (All Races)`))) |> 
+  mutate(age_adjusted_rate = 
+           rowSums(across(`Non-Hispanic White`:`Hispanic (All Races)`))) |> 
   select(!`Non-Hispanic White`:`Hispanic (All Races)`) |> 
   filter_out(age_adjusted_rate==0) |> 
-  mutate(site = replace_values(site, from=c("Female Genital System", "Male Genital System"), to="Genital System")) |> 
+  mutate(site = replace_values(site, from=c("Female Genital System", 
+                          "Male Genital System"), to="Genital System")) |> 
   group_by(year_diagnosis, site) |> 
   summarize(disparity=sd(age_adjusted_rate), .groups="drop_last") |> 
   arrange(desc(disparity))
@@ -213,8 +258,10 @@ stdev_sex |> filter_out(site %in% c("Breast","Genital System")) |>
   ggplot(aes(x=fct_inorder(site), y=disparity, fill=site)) + 
   geom_col() + 
   facet_wrap(~year_diagnosis, scales="free_x") + 
-  labs(title="Top Five Disparities in Sex for Cancer Incidence by Year", x="Site", y="Standard Deviation") + 
-  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), legend.position = "none")
+  labs(title="Top Five Disparities in Sex by Year", 
+       x="Site", y="Standard Deviation") + 
+  theme(axis.text.x=element_text(size=10,angle=60,hjust=1,vjust=1), 
+        legend.position = "none")
 ```
 
 While the dramatic difference is to be expected for race/origin, it is less obvious the one for sex would remain the same since there are only two sexes as opposed to five race/origin groups. The cause of this change is likely that the original measure for disparity becomes infinitely large as the minimum value becomes smaller, so cancer sites with small minimum values are represented by very large disparity values. Standard deviation does not use ratios, so it is not as sensitive to very large or very small numbers. The downside of using standard deviation is that the numbers are not as meaningful in an absolute sense unless you make assumptions about the underlying distribution the data comes from. Further, by comparing standard deviations for different groups, there is an implicit assumption that different types of cancers have the same underlying distribution.
@@ -228,21 +275,3 @@ This report has investigated what disparities exist in cancer based on sex and r
 Age-adjusted Cancer Incidence Rates by Race, Sex Surveillance, Epidemiology, and End Results (SEER) Program (www.seer.cancer.gov) SEER\*Stat Database: Incidence - SEER Research Limited-Field Data, 21 Registries, Nov 2025 Sub (2000-2023) - Linked To County Attributes - Time Dependent (1990-2024) Income/Rurality, 1969-2024 Counties, National Cancer Institute, DCCPS, Surveillance Research Program, released April 2026, based on the November 2025 submission.
 
 ## References
-
-1.  Giovannucci, E. A growing link—what is the role of height in cancer risk?. *Br J Cancer* **120**, 575–576 (2019). https://doi.org/10.1038/s41416-018-0370-9
-
-2.  NIDA. 2020, January 1. Are there sex differences in tobacco smoking?. Retrieved from https://nida.nih.gov/publications/research-reports/tobacco-nicotine-e-cigarettes/are-there-sex-differences-in-tobacco-smoking on 2026, July 8
-
-3.  Wrigley-Field, E., Berry, K. M., & Persad, G. (2022). Race-specific, state-specific COVID-19 vaccination rates adjusted for age. *Socius*, *8*, 23780231221082401.
-
-4.  Boffetta, P. (2006). Human cancer from environmental pollutants: the epidemiological evidence. *Mutation Research/Genetic Toxicology and Environmental Mutagenesis*, *608*(2), 157-162.
-
-5.  Cobb, N., Espey, D., & King, J. (2014). Health behaviors and risk factors among American Indians and Alaska Natives, 2000–2010. American journal of public health, 104(S3), S481-S489.
-
-6.  Shao, K., & Feng, H. (2022). Racial and ethnic healthcare disparities in skin cancer in the United States: a review of existing inequities, contributing factors, and potential solutions. The Journal of clinical and aesthetic dermatology, 15(7), 16.
-
-7.  So, J. Y., Pershing, S., Pollom, E. L., Hiniker, S. M., & Afshar, A. R. (2025). Disparities in United States retinoblastoma presentation, management, and local recurrence in the National Cancer Database, 2004–2016. *Ophthalmology Retina*, *9*(5), 465-475.
-
-8.  Lightfoot, M., Milburn, N., & Stanga, L. L. (2021). Addressing health disparities in HIV: introduction to the special issue. JAIDS Journal of Acquired Immune Deficiency Syndromes, 88(S1), S1-S5.
-
-9.  Li, X., Su, X., Wei, L., Zhang, J., Shi, D., & Wang, Z. (2024). Assessing trends and burden of occupational exposure to asbestos in the United States: a comprehensive analysis from 1990 to 2019. *BMC public health*, *24*(1), 1404.
